@@ -24,7 +24,13 @@ export default function Screen() {
 
   const { isLoading, data, refetch, isRefetching } = useQuery(api.getJobDetail(id));
   const jobs = useQuery(api.getUserJobs());
-  const artisanLocation = useQuery(api.getArtisanLocation(id));
+  const isTrackable = data?.status === 'paid' || data?.status === 'in_progress';
+  // Fallback for when the socket drops on a weak connection: the server saves every update
+  // (including the artisan's background ones), so polling keeps the marker moving.
+  const artisanLocation = useQuery({
+    ...api.getArtisanLocation(id),
+    refetchInterval: isTrackable ? 30_000 : false,
+  });
 
   const approveJob = useMutation(api.approveJob(id));
 
@@ -41,10 +47,15 @@ export default function Screen() {
     longitude: number;
   }>();
 
+  // Timestamp of the position currently shown, so an older fetched position never
+  // replaces a newer live one.
+  const shownLocationAtRef = React.useRef<number>(0);
+
   const { isConnected, startTracking } = useJobsSocket({
     autoConnect: true,
     jobId: id,
     onLocationUpdate(data) {
+      shownLocationAtRef.current = Date.parse(data?.updatedAt) || Date.now();
       setArtisanCoords({ latitude: data?.latitude, longitude: data?.longitude });
     },
   });
@@ -209,11 +220,14 @@ export default function Screen() {
       typeof artisanLocation.data.latitude === 'number' &&
       typeof artisanLocation.data.longitude === 'number'
     ) {
+      const fetchedAt = Date.parse(String(artisanLocation.data.updatedAt ?? '')) || 0;
+      if (fetchedAt < shownLocationAtRef.current) return;
+      shownLocationAtRef.current = fetchedAt;
       setArtisanCoords({
         latitude: artisanLocation.data.latitude,
         longitude: artisanLocation.data.longitude,
       });
-    } else if (data) {
+    } else if (data && shownLocationAtRef.current === 0) {
       if (data?.artisanLastLatitude && data?.artisanLastLongitude) {
         setArtisanCoords({
           latitude: data?.artisanLastLatitude,
