@@ -193,9 +193,7 @@ export default function Screen() {
               <Text className="font-cabinet-bold text-[#FE6A00]">Conclusion</Text>
 
               <View className="w-full rounded-[4px] border border-[#DFDFE1] p-4">
-                <Text className="flex-1 text-sm text-[#1B1B1E]">
-                  Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh
-                </Text>
+                <Text className="flex-1 text-sm text-[#1B1B1E]">{data?.resolution}</Text>
               </View>
             </View>
           ) : null}
