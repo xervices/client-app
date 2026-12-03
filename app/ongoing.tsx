@@ -760,11 +760,36 @@ export default function Screen() {
                                 });
                               }}
                               className="flex-1 border-[#1B1B1E] bg-white">
-                              <Text className="font-cabinet-bold text-[#1B1B1E]">Reject</Text>
+                              <Text className="font-cabinet-bold text-[#1B1B1E]">
+                                Raise dispute
+                              </Text>
                             </Button>
                           </View>
                         </View>
                       </>
+                    ) : null}
+
+                    {/* Before the job is marked complete, keep a low-key way to dispute (no-show,
+                        behaviour, extra charges) — the server already allows it once paid. */}
+                    {data?.status === 'paid' || data?.status === 'in_progress' ? (
+                      <Pressable
+                        onPress={() => {
+                          SheetManager.hideAll();
+                          router.navigate({
+                            pathname: '/dispute',
+                            params: {
+                              id: id,
+                            },
+                          });
+                        }}
+                        className="items-center py-2">
+                        <Text className="text-sm text-[#737381]">
+                          Having a problem with this job?{' '}
+                          <Text className="font-cabinet-bold text-sm text-[#B3031E]">
+                            Report it
+                          </Text>
+                        </Text>
+                      </Pressable>
                     ) : null}
                   </View>
                 </View>
